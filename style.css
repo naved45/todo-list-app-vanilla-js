@@ -1,0 +1,193 @@
+* { box-sizing: border-box; }
+
+/* ---------- Colours: change --accent and everything updates ---------- */
+:root {
+  --accent: #0f766e;
+  --accent-dark: color-mix(in srgb, var(--accent) 60%, black);   /* the "side" of 3D buttons */
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, white);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 48px 16px;
+  color: #1d2b2a;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--accent) 35%, white),
+    color-mix(in srgb, var(--accent) 80%, black));
+  background-attachment: fixed;
+  perspective: 1200px;               /* gives children real 3D depth */
+  overflow-x: hidden;
+}
+
+/* ---------- The card ---------- */
+.app {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 480px;
+  align-self: flex-start;
+  padding: 28px;
+  background: #fff;
+  border-radius: 16px;
+  transform-style: preserve-3d;      /* children can sit at different depths */
+  transition: transform 0.12s ease-out;
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 10px 0 -2px var(--accent-soft),
+    0 30px 50px rgba(0, 0, 0, 0.35);
+}
+
+/* Layers of depth inside the card */
+h1 {
+  margin: 0;
+  font-size: 30px;
+  color: var(--accent);
+  transform: translateZ(45px);
+  text-shadow: 1px 1px 0 var(--accent-dark), 2px 2px 0 var(--accent-dark), 3px 3px 6px rgba(0,0,0,.3);
+}
+.counter { margin: 4px 0 16px; color: #5d716f; font-size: 14px; transform: translateZ(25px); }
+.theme { transform: translateZ(30px); }
+.task-form { transform: translateZ(35px); }
+.task-list { transform-style: preserve-3d; }
+
+/* ---------- Colour chooser ---------- */
+.theme { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.theme-label { font-size: 14px; color: #5d716f; }
+.swatches { display: flex; align-items: center; gap: 8px; }
+
+.swatch {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: var(--c);
+  cursor: pointer;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 55%, black), 0 5px 8px rgba(0,0,0,.25);
+  transition: transform 0.15s;
+}
+.swatch:hover { transform: translateY(-3px) scale(1.1); }
+.swatch.active { outline: 3px solid var(--accent-dark); outline-offset: 2px; }
+
+#color-picker { width: 32px; height: 28px; padding: 0; border: none; background: none; cursor: pointer; }
+
+/* ---------- Form ---------- */
+.task-form { display: flex; gap: 10px; }
+
+#task-input {
+  flex: 1;
+  padding: 12px 14px;
+  font-size: 16px;
+  border: 2px solid #cfdad8;
+  border-radius: 10px;
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.12);   /* looks pressed into the card */
+}
+#task-input:focus { outline: none; border-color: var(--accent); }
+
+/* ---------- 3D button: a solid "side" shadow that squashes when pressed ---------- */
+button { cursor: pointer; font-size: 15px; border: none; border-radius: 10px; }
+
+.btn-3d, .delete-btn {
+  color: #fff;
+  background: var(--accent);
+  box-shadow: 0 6px 0 var(--accent-dark), 0 10px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.btn-3d { padding: 0 20px; font-weight: 600; }
+.btn-3d:hover, .delete-btn:hover { transform: translateY(-2px); }
+.btn-3d:active, .delete-btn:active {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 var(--accent-dark), 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+button:focus-visible, .swatch:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
+
+.error { margin: 10px 0 0; color: #b42318; font-size: 14px; }
+
+/* ---------- Task list ---------- */
+.task-list { list-style: none; margin: 22px 0 0; padding: 0; }
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  background: var(--accent-soft);
+  border-radius: 12px;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 30%, white), 0 8px 12px rgba(0, 0, 0, 0.12);
+  transform-origin: top center;
+  transition: transform 0.2s, box-shadow 0.2s;
+  animation: flip-in 0.45s ease-out;
+}
+.task-item:hover { transform: translateZ(14px) translateY(-2px); }
+
+/* Added: flips down like a card. Removed: flips away. */
+@keyframes flip-in {
+  from { opacity: 0; transform: perspective(600px) rotateX(-80deg); }
+  to   { opacity: 1; transform: perspective(600px) rotateX(0); }
+}
+.task-item.removing { animation: flip-out 0.3s ease-in forwards; }
+@keyframes flip-out {
+  to { opacity: 0; transform: perspective(600px) rotateX(80deg) translateY(10px); }
+}
+
+.task-text { flex: 1; cursor: pointer; word-break: break-word; }
+
+/* This class is toggled by JavaScript; completed tasks look pushed down */
+.task-item.completed { box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 30%, white); background: #f3f6f6; }
+.task-item.completed .task-text { text-decoration: line-through; color: #8a9b99; }
+
+.task-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; }
+
+.delete-btn { padding: 6px 12px; font-size: 14px; box-shadow: 0 4px 0 var(--accent-dark), 0 6px 8px rgba(0,0,0,.2); }
+
+.empty { text-align: center; color: #8a9b99; margin: 28px 0 8px; }
+
+[hidden] { display: none; }
+
+/* ---------- Floating 3D cubes (background decoration) ---------- */
+.cube {
+  position: fixed;
+  width: 80px; height: 80px;
+  transform-style: preserve-3d;
+  animation: spin 14s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+.cube-1 { top: 14%; left: 12%; }
+.cube-2 { bottom: 14%; right: 12%; width: 110px; height: 110px; animation-duration: 20s; animation-direction: reverse; }
+
+.cube div {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
+  border: 2px solid rgba(255, 255, 255, 0.55);
+}
+/* Each face is rotated, then pushed out by half the cube's size */
+.cube-1 div:nth-child(1) { transform: translateZ(40px); }
+.cube-1 div:nth-child(2) { transform: rotateY(180deg) translateZ(40px); }
+.cube-1 div:nth-child(3) { transform: rotateY(90deg)  translateZ(40px); }
+.cube-1 div:nth-child(4) { transform: rotateY(-90deg) translateZ(40px); }
+.cube-1 div:nth-child(5) { transform: rotateX(90deg)  translateZ(40px); }
+.cube-1 div:nth-child(6) { transform: rotateX(-90deg) translateZ(40px); }
+.cube-2 div:nth-child(1) { transform: translateZ(55px); }
+.cube-2 div:nth-child(2) { transform: rotateY(180deg) translateZ(55px); }
+.cube-2 div:nth-child(3) { transform: rotateY(90deg)  translateZ(55px); }
+.cube-2 div:nth-child(4) { transform: rotateY(-90deg) translateZ(55px); }
+.cube-2 div:nth-child(5) { transform: rotateX(90deg)  translateZ(55px); }
+.cube-2 div:nth-child(6) { transform: rotateX(-90deg) translateZ(55px); }
+
+@keyframes spin {
+  from { transform: rotateX(0) rotateY(0); }
+  to   { transform: rotateX(360deg) rotateY(360deg); }
+}
+
+@media (max-width: 600px) { .cube { display: none; } }
+
+/* Respect users who turn animations off (duration stays > 0 so JS animationend still fires) */
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .cube { animation: none; }
+}
